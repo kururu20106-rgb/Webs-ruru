@@ -300,6 +300,27 @@ body{background:
 #memoryCards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:8px 2px 20px;scrollbar-width:none}#memoryCards::-webkit-scrollbar{display:none}#memoryCards .gameCard{flex:0 0 80%;scroll-snap-align:center}#memoryCards video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #shopCards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:8px 2px 20px;scrollbar-width:none}#shopCards::-webkit-scrollbar{display:none}#shopCards .gameCard{flex:0 0 80%;scroll-snap-align:center}
 #ideaCards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:8px 2px 20px;scrollbar-width:none}#ideaCards::-webkit-scrollbar{display:none}#ideaCards .gameCard{flex:0 0 80%;scroll-snap-align:center}
+
+/* ---------- tiap ruang beda karakter ---------- */
+section[data-page]{animation:roomIn .55s cubic-bezier(.22,1,.36,1)}
+@keyframes roomIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+section[data-page] h1{font-size:42px;letter-spacing:-.03em;margin:8px 0 18px}
+section[data-page="save"] h1{text-shadow:0 10px 34px rgba(255,255,255,.45)}
+section[data-page="jog"] .card{border-radius:36px}
+section[data-page="game"] h1,section[data-page="watch"] h1{font-style:italic}
+section[data-page="music"] .gameCard{border-radius:44px}
+section[data-page="study"] .card{border-radius:18px}
+section[data-page="memory"] .gameCard{transform:rotate(-1deg)}
+section[data-page="shop"] .gameCard{border-radius:24px}
+section[data-page="idea"] .gameCard{transform:rotate(1deg)}
+section[data-page="note"] .card{background:rgba(255,255,255,.88);color:#111}
+section[data-page="note"] .card .muted{color:#444}
+section[data-page="cal"] .card{border-left:6px solid #fff}
+section[data-page="focus"] .card{border-radius:999px;padding:42px 22px}
+section[data-page="gallery"] .card{border-radius:14px}
+.gameCard{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.gameCard:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){section[data-page]{animation:none}}
 </style></head><body>
 <div id="faceHidden" aria-hidden="true"><video id="faceVideo" autoplay playsinline muted></video></div><div id="faceToast" class="hidden" role="status"><span id="faceStatus"></span></div>
 <section id="lock" class="lock"><div class="lock-inner">
