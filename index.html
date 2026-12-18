@@ -171,11 +171,13 @@ filter:drop-shadow(0 0 10px rgba(125,211,252,.55));animation:ringspin 7s linear 
 .lock-ring-wrap.recognized .lock-ring{animation:none;background:conic-gradient(from 0deg,#4ade80,#bbf7d0,#4ade80);filter:drop-shadow(0 0 20px rgba(74,222,128,.95));transform:scale(1.12)}
 .lock-ring-wrap.recognized .lock-ring-check{opacity:1;transform:scale(1)}
 .lock-ring-wrap.failed .lock-ring{animation:none;background:conic-gradient(from 0deg,#fb7185,#fecdd3,#fb7185);filter:drop-shadow(0 0 16px rgba(251,113,133,.9))}
-#faceModal{align-items:flex-end!important;background:rgba(0,0,0,.28)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-#faceModal .card{margin-bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(10,14,10,.72)!important}
-.lock-clock{font-size:clamp(88px,25vw,132px);line-height:.98;font-weight:650;letter-spacing:-.045em;margin:0;text-shadow:0 4px 34px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
-.lock-date{font-size:clamp(25px,7vw,32px);font-weight:650;margin:16px 0 8px;text-shadow:0 2px 18px rgba(0,0,0,.4)}
-.lock-name{font-size:20px;font-weight:550;margin:0;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+/* kamera wajah tersembunyi: tidak ada panel/pratinjau, hanya bulatan indikator */
+#faceHidden{position:fixed;width:1px;height:1px;left:-10px;top:-10px;opacity:0;pointer-events:none;overflow:hidden}
+#faceVideo{width:1px;height:1px;opacity:0}
+#faceToast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;max-width:min(88vw,420px);padding:12px 18px;border-radius:999px;background:rgba(10,14,10,.78);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;text-align:center;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.lock-clock{font-size:clamp(88px,25vw,132px);line-height:.98;font-weight:650;letter-spacing:-.045em;margin:0;filter:none;text-shadow:0 2px 18px rgba(0,0,0,.30);font-variant-numeric:tabular-nums}
+.lock-date{font-size:clamp(25px,7vw,32px);font-weight:650;margin:16px 0 8px;filter:none;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.lock-name{font-size:20px;font-weight:550;margin:0;filter:none;text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .lock-spacer{flex:1;min-height:28px}
 .lock-panel{background:rgba(12,16,12,.42);border:1px solid rgba(255,255,255,.28);border-radius:30px;padding:22px;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 24px 60px rgba(0,0,0,.38);animation:rise .55s var(--ease) both}
 .lock-panel h1{font-size:23px;margin:0 0 6px}
@@ -183,7 +185,6 @@ filter:drop-shadow(0 0 10px rgba(125,211,252,.55));animation:ringspin 7s linear 
 .lock input{text-align:center;font-size:17px;letter-spacing:.06em;background:rgba(0,0,0,.38);border-color:rgba(255,255,255,.3)}
 .lock input::placeholder{color:rgba(255,255,255,.55)}
 .lock .small{margin-top:16px;line-height:1.6;color:rgba(255,255,255,.78)}
-#faceBtn{margin-top:0;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.42);color:#fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 44px rgba(0,0,0,.32)}
 #pwToggle{background:none;border:0;color:#fff;font-weight:700;font-size:15px;padding:14px 10px 4px;width:100%;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .lock-bottom{display:flex;align-items:flex-end;justify-content:space-between;margin-top:22px;padding:0 4px}
 .lock-bottom .side{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -193,10 +194,7 @@ filter:drop-shadow(0 0 10px rgba(125,211,252,.55));animation:ringspin 7s linear 
 .lock-hint{text-align:center;font-size:13px;color:rgba(255,255,255,.85);margin:10px 0 0;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .err{color:#fda4af;min-height:22px;font-size:14px;margin:8px 0 2px}
 
-/* ---------- face modal ---------- */
-#faceModal .card{border-radius:32px;text-align:center}
-#faceVideo{border-radius:24px!important;border:1px solid var(--line2)}
-#faceStatus{margin:16px 0 4px}
+
 
 /* ---------- welcome ---------- */
 #welcome{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
@@ -238,14 +236,13 @@ header h1{font-size:36px}.tile{min-height:146px;padding:19px 17px}
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="faceModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px"><div class="card" style="width:100%;max-width:420px;text-align:center"><h2 id="faceTitle">Kunci wajah</h2><video id="faceVideo" autoplay playsinline muted style="width:100%;border-radius:18px;background:#000;transform:scaleX(-1)"></video><p class="muted" id="faceStatus">Menyiapkan kamera…</p><button class="btn dark" onclick="closeFace()">Batal</button></div></div>
+<div id="faceHidden" aria-hidden="true"><video id="faceVideo" autoplay playsinline muted></video></div><div id="faceToast" class="hidden" role="status"><span id="faceStatus"></span></div>
 <section id="lock" class="lock"><div class="lock-inner">
 <button class="lock-ring-wrap" id="lockRing" onclick="ringTap()" aria-label="Deteksi wajah pemilik"><span class="lock-ring"></span><span class="lock-ring-check">✓</span></button>
 <p class="lock-clock" id="lockClock">--.--</p>
 <p class="lock-date" id="lockDate"></p>
 <p class="lock-name">Kururu 🦖</p>
 <div class="lock-spacer"></div>
-<button class="btn dark hidden" id="faceBtn" onclick="faceUnlock()">◉&nbsp; Buka pakai wajah</button>
 <button id="pwToggle" class="hidden" onclick="togglePwPanel()">Pakai sandi cadangan</button>
 <div class="lock-panel" id="pwPanel"><h1 id="lockTitle">Website Pribadi Ruru</h1><p class="muted" id="lockText">Masukkan sandi khususmu.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Sandi"><input id="pw2" type="password" class="hidden" placeholder="Ulangi sandi baru"><div class="err" id="lockErr"></div><button class="btn" id="unlockBtn">Masuk</button><p class="small">Sandi ini hanya penghalang tampilan di HP/browser ini, bukan keamanan server. Jangan simpan PIN, OTP, password aplikasi, atau nomor rekening di website ini.</p></div>
 <p class="lock-hint" id="lockHint">Hadapkan wajahmu, atau pakai sandi cadangan.</p>
@@ -320,14 +317,14 @@ let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer
 // Kunci wajah lokal: descriptor disimpan di localStorage HP ini saja, foto tidak disimpan/dikirim.
 let faceStream=null,faceStop=false,faceModelsReady=false;
 function faceDescriptorSaved(){try{const d=JSON.parse(localStorage.getItem('wpr_face')||'null');return Array.isArray(d)&&d.length===128?d:null}catch(e){return null}}
-function refreshFaceUI(){const has=!!faceDescriptorSaved(),auth=!!localStorage.getItem('wpr_auth');$('faceBtn').classList.toggle('hidden',!has);$('pwToggle').classList.toggle('hidden',!(has&&auth));$('pwPanel').classList.toggle('hidden',has&&auth);const fi=$('faceInfo');if(fi)fi.textContent=has?'Kunci wajah sudah terdaftar di HP ini.':'Kunci wajah belum didaftarkan.'}
+function refreshFaceUI(){const has=!!faceDescriptorSaved(),auth=!!localStorage.getItem('wpr_auth');$('pwToggle').classList.toggle('hidden',!(has&&auth));$('pwPanel').classList.toggle('hidden',has&&auth);const fi=$('faceInfo');if(fi)fi.textContent=has?'Kunci wajah sudah terdaftar di HP ini.':'Kunci wajah belum didaftarkan.'}
 async function loadFaceModels(status){if(faceModelsReady)return;status('Memuat pengenal wajah (perlu internet sekali)…');if(!window.faceapi){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('Gagal memuat pengenal wajah. Cek internet, atau pakai sandi.'));document.head.appendChild(sc)})}const W='https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(W),faceapi.nets.faceLandmark68TinyNet.loadFromUri(W),faceapi.nets.faceRecognitionNet.loadFromUri(W)]);faceModelsReady=true}
-async function openFaceCamera(title){$('faceTitle').textContent=title;$('faceModal').classList.remove('hidden');faceStop=false;const status=t=>$('faceStatus').textContent=t;await loadFaceModels(status);status('Minta izin kamera…');faceStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('faceVideo').srcObject=faceStream;await $('faceVideo').play();return status}
-function closeFace(){faceStop=true;if(!$('lockRing').classList.contains('recognized'))setRing('');if(faceStream){faceStream.getTracks().forEach(t=>t.stop());faceStream=null}$('faceVideo').srcObject=null;$('faceModal').classList.add('hidden')}
+async function openFaceCamera(title,showToast){faceStop=false;const status=t=>{$('faceStatus').textContent=t;const h=$('lockHint');if(h&&!showToast)h.textContent=t;if(showToast)$('faceToast').classList.remove('hidden')};await loadFaceModels(status);status('Minta izin kamera…');faceStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('faceVideo').srcObject=faceStream;await $('faceVideo').play();return status}
+function closeFace(){faceStop=true;if(!$('lockRing').classList.contains('recognized'))setRing('');if(faceStream){faceStream.getTracks().forEach(t=>t.stop());faceStream=null}$('faceVideo').srcObject=null;$('faceToast').classList.add('hidden')}
 async function detectDescriptor(){const v=$('faceVideo');if(v.readyState<2)return null;const r=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5})).withFaceLandmarks(true).withFaceDescriptor();return r?Array.from(r.descriptor):null}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function registerFace(){setRing('scanning');try{const status=await openFaceCamera('Daftarkan wajahmu');const samples=[];status('Hadapkan wajah ke kamera, cahaya yang terang ya…');for(let i=0;i<60&&samples.length<5&&!faceStop;i++){const d=await detectDescriptor();if(d){samples.push(d);status('Wajah terbaca '+samples.length+'/5, tahan sebentar…')}else status('Wajah belum terbaca, dekatkan ke kamera…');await sleep(350)}if(faceStop)return;if(samples.length<3){status('Wajah belum jelas. Coba lagi di tempat terang, atau tetap pakai sandi.');await sleep(2200);closeFace();return}const avg=samples[0].map((_,i)=>samples.reduce((a,d)=>a+d[i],0)/samples.length);localStorage.setItem('wpr_face',JSON.stringify(avg));setRing('recognized');status('Wajahmu terdaftar. Berikutnya bisa buka pakai wajah.');await sleep(1400);closeFace();setRing('');refreshFaceUI()}catch(e){$('faceStatus').textContent=(e&&e.name==='NotAllowedError')?'Izin kamera ditolak. Izinkan kamera, atau pakai sandi.':(e.message||'Kamera gagal dibuka. Pakai sandi saja.');await sleep(2400);closeFace()}}
-async function faceUnlock(){const saved=faceDescriptorSaved();if(!saved||faceBusy)return;faceBusy=true;setRing('scanning');try{const status=await openFaceCamera('Buka pakai wajah');status('Hadapkan wajahmu ke kamera…');let ok=false;for(let i=0;i<50&&!faceStop;i++){const d=await detectDescriptor();if(d){const dist=Math.sqrt(d.reduce((a,x,j)=>a+(x-saved[j])*(x-saved[j]),0));if(dist<0.55){ok=true;break}status('Wajah belum cocok, coba lagi…')}else status('Wajah belum terbaca, dekatkan ke kamera…');await sleep(350)}if(faceStop){faceBusy=false;setRing('');return}if(ok){setRing('recognized');status('Halo tuan, wajah dikenali.');await sleep(900);closeFace();faceBusy=false;sessionStorage.setItem('wpr_open','1');openApp()}else{setRing('failed');status('Wajah tidak dikenali. Masuk pakai sandi cadangan ya.');await sleep(2000);closeFace();faceBusy=false;setRing('')}}catch(e){setRing('failed');$('faceStatus').textContent=(e&&e.name==='NotAllowedError')?'Izin kamera ditolak. Masuk pakai sandi cadangan ya.':(e.message||'Kamera gagal dibuka. Pakai sandi saja.');await sleep(2400);closeFace();faceBusy=false;setRing('')}}
+async function registerFace(){setRing('scanning');try{const status=await openFaceCamera('Daftarkan wajahmu',true);const samples=[];status('Hadapkan wajah ke kamera, cahaya yang terang ya…');for(let i=0;i<60&&samples.length<5&&!faceStop;i++){const d=await detectDescriptor();if(d){samples.push(d);status('Wajah terbaca '+samples.length+'/5, tahan sebentar…')}else status('Wajah belum terbaca, dekatkan ke kamera…');await sleep(350)}if(faceStop)return;if(samples.length<3){status('Wajah belum jelas. Coba lagi di tempat terang, atau tetap pakai sandi.');await sleep(2200);closeFace();return}const avg=samples[0].map((_,i)=>samples.reduce((a,d)=>a+d[i],0)/samples.length);localStorage.setItem('wpr_face',JSON.stringify(avg));setRing('recognized');status('Wajahmu terdaftar. Berikutnya bisa buka pakai wajah.');await sleep(1400);closeFace();setRing('');refreshFaceUI()}catch(e){$('faceToast').classList.remove('hidden');$('faceStatus').textContent=(e&&e.name==='NotAllowedError')?'Izin kamera ditolak. Izinkan kamera, atau pakai sandi.':(e.message||'Kamera gagal dibuka. Pakai sandi saja.');await sleep(2400);closeFace()}}
+async function faceUnlock(){const saved=faceDescriptorSaved();if(!saved||faceBusy)return;faceBusy=true;setRing('scanning');try{const status=await openFaceCamera('Buka pakai wajah',false);status('Hadapkan wajahmu ke kamera…');let ok=false;for(let i=0;i<50&&!faceStop;i++){const d=await detectDescriptor();if(d){const dist=Math.sqrt(d.reduce((a,x,j)=>a+(x-saved[j])*(x-saved[j]),0));if(dist<0.55){ok=true;break}status('Wajah belum cocok, coba lagi…')}else status('Wajah belum terbaca, dekatkan ke kamera…');await sleep(350)}if(faceStop){faceBusy=false;setRing('');return}if(ok){setRing('recognized');status('Halo tuan, wajah dikenali.');await sleep(900);closeFace();faceBusy=false;sessionStorage.setItem('wpr_open','1');openApp()}else{setRing('failed');status('Wajah tidak dikenali. Masuk pakai sandi cadangan ya.');await sleep(1400);closeFace();$('lockHint').textContent='Wajah tidak dikenali. Masuk pakai sandi cadangan ya.';faceBusy=false;setRing('')}}catch(e){setRing('failed');const m=(e&&e.name==='NotAllowedError')?'Izin kamera ditolak. Masuk pakai sandi cadangan ya.':(e.message||'Kamera gagal dibuka. Pakai sandi saja.');$('faceStatus').textContent=m;$('lockHint').textContent=m;await sleep(1600);closeFace();faceBusy=false;setRing('')}}
 function deleteFace(){localStorage.removeItem('wpr_face');refreshFaceUI();$('faceInfo').textContent='Kunci wajah dihapus dari HP ini. Masuk pakai sandi.'}
 refreshFaceUI();
 
