@@ -258,6 +258,17 @@ body{background:
 /* ---------- card busur kipas ---------- */
 #homeCards{padding-top:34px;padding-bottom:30px}
 #homeCards .tile{transform-origin:50% 115%;will-change:transform}
+
+/* ---------- fitur kesehatan ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line2);background:rgba(0,0,0,.45);color:#eee;border-radius:999px;padding:10px 16px;font-weight:700}
+.chips button.on{background:#fff;color:#000}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:10px}
+.bar{flex:1;text-align:center;font-size:11px;color:#ddd}
+.bar i{display:block;margin:0 auto 6px;width:70%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#fff,#777)}
+.badge{display:inline-block;border:1px solid var(--line2);border-radius:999px;padding:8px 12px;margin:4px;font-weight:700}
+.badge.off{opacity:.35}
 </style></head><body>
 <div id="faceHidden" aria-hidden="true"><video id="faceVideo" autoplay playsinline muted></video></div><div id="faceToast" class="hidden" role="status"><span id="faceStatus"></span></div>
 <section id="lock" class="lock"><div class="lock-inner">
@@ -283,6 +294,7 @@ body{background:
 
 <section data-page="jog" class="hidden"><h1>Kesehatan</h1><div class="card"><h2>Profil awal</h2><div class="grid"><div><label>Umur</label><input id="age" type="number"></div><div><label>Berat badan (kg)</label><input id="weight" type="number"></div><div><label>Tinggi badan (cm)</label><input id="height" type="number"></div><div><label>Aktivitas</label><select id="activity"><option value="jarang">Jarang aktif</option><option value="kadang">Kadang aktif</option><option value="aktif">Aktif</option></select></div></div><button class="btn" onclick="saveProfile()">Tentukan levelku</button><p id="level" class="muted"></p></div>
 <div class="card"><h2>Jadwal latihan harian</h2><p class="small muted" id="trainInfo"></p><div id="training"></div></div>
+<div class="card"><h2>Fitur Kesehatan</h2><div class="chips" id="healthChips"></div><div id="healthPanel"></div></div>
 <div class="card"><h2>Musik kesehatan</h2><button class="btn" onclick="openAuvalys()">Buka Auvalys</button><p class="small muted">Pilih lagu di Auvalys, lalu kembali ke sini. Website tidak memutar lagu dari dalam Auvalys.</p></div>
 <div class="card"><h2>Rute GPS</h2><canvas id="map" width="520" height="340"></canvas><p id="jogStat" class="muted">Belum mulai. Izinkan lokasi dan biarkan website terbuka selama jogging.</p><div class="row"><button class="btn" onclick="startJog()">Mulai</button><button class="btn dark" onclick="stopJog()">Selesai</button></div><button class="btn dark" onclick="replay()">Putar ulang rute seperti video</button><div id="runs"></div></div></section>
 
@@ -314,7 +326,7 @@ async function changePw(){const a=JSON.parse(localStorage.getItem('wpr_auth'));i
 function initHomeCards(){const el=$('homeCards');if(!el||el.dataset.loop)return;el.dataset.loop='1';const kids=[...el.children];kids.forEach(k=>el.appendChild(k.cloneNode(true)));kids.forEach(k=>el.insertBefore(k.cloneNode(true),el.firstChild));const setW=()=>kids.reduce((a,k)=>a+k.offsetWidth+14,0);const arc=()=>{const c=el.scrollLeft+el.clientWidth/2;[...el.children].forEach(k=>{const d=(k.offsetLeft+k.offsetWidth/2-c)/el.clientWidth;const a=Math.max(-1,Math.min(1,d));k.style.transform='translateY('+(Math.abs(a)*34)+'px) rotate('+(a*11)+'deg) scale('+(1-Math.abs(a)*.07)+')'})};
 requestAnimationFrame(()=>{el.scrollLeft=setW();arc()});el.addEventListener('scroll',()=>requestAnimationFrame(arc),{passive:true});let tick=false;el.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{const w=setW();if(el.scrollLeft<w*.5)el.scrollLeft+=w;else if(el.scrollLeft>w*1.5)el.scrollLeft-=w;tick=false})},{passive:true})}
 function toggleOrbit(){$('nav').classList.toggle('open')} function go(p){$('nav').classList.remove('open');document.querySelectorAll('[data-page]').forEach(e=>e.classList.toggle('hidden',e.dataset.page!==p));document.querySelectorAll('[data-nav]').forEach(e=>e.classList.toggle('on',e.dataset.nav===p));scrollTo(0,0)}
-function render(){$('date').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('homeSave').textContent=D.goals.length?D.goals.length+' impian':'Belum ada impian';$('homeJog').textContent=D.profile.level||'Isi profil dulu';$('remTime').value=D.reminder.time||'';$('remOn').checked=!!D.reminder.on;$('remInfo').textContent=D.reminder.mp3Name?'MP3: '+D.reminder.mp3Name:'';renderGoals();renderGames();renderRuns();renderTraining();initHomeCards();if(D.profile.level)$('level').textContent='Levelmu: '+D.profile.level+' — '+D.profile.plan;drawRoute(points)}
+function render(){$('date').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('homeSave').textContent=D.goals.length?D.goals.length+' impian':'Belum ada impian';$('homeJog').textContent=D.profile.level||'Isi profil dulu';$('remTime').value=D.reminder.time||'';$('remOn').checked=!!D.reminder.on;$('remInfo').textContent=D.reminder.mp3Name?'MP3: '+D.reminder.mp3Name:'';renderGoals();renderGames();renderRuns();renderTraining();renderHealth();initHomeCards();if(D.profile.level)$('level').textContent='Levelmu: '+D.profile.level+' — '+D.profile.plan;drawRoute(points)}
 function fileData(f,max){return new Promise((res,rej)=>{if(!f)return res('');if(f.size>max)return rej('File terlalu besar');const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
 async function photoData(f){if(!f)return'';const img=new Image();img.src=URL.createObjectURL(f);await img.decode();const c=document.createElement('canvas'),s=Math.min(1,900/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}
 async function addGoal(){if(!$('gName').value||!$('gTarget').value)return alert('Isi nama dan target dulu');D.goals.push({id:Date.now(),name:$('gName').value,target:+$('gTarget').value,saved:0,app:$('gApp').value,photo:await photoData($('gPhoto').files[0])});save();render()}
@@ -325,6 +337,26 @@ async function saveReminder(){try{D.reminder={time:$('remTime').value,on:$('remO
 function testSound(){if(D.reminder.mp3)new Audio(D.reminder.mp3).play();else alert('Belum ada MP3, simpan dulu')}
 setInterval(()=>{const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');if(D.reminder.on&&D.reminder.time===t&&D.reminder.last!==n.toDateString()){D.reminder.last=n.toDateString();save();testSound();if(Notification&&Notification.permission==='granted')new Notification('Waktunya nabung, Ruru!')}},20000);
 
+
+const HEALTH_TABS=[['tantangan','Tantangan'],['streak','Streak'],['lencana','Lencana'],['roda','Roda acak'],['grafik','Grafik'],['ingat','Air & tidur']];
+let healthTab='tantangan';
+const CHALLENGES=['Jalan 5.000 langkah hari ini','Jogging ringan 10 menit','Minum 8 gelas air','Peregangan 5 menit','Tidur sebelum jam 22.00','Tanpa minuman manis hari ini','Naik tangga 3 kali'];
+function dayKey(d){return d.toISOString().slice(0,10)}
+function doneCount(key){return ((D.trainingDone||{})[key]||[]).length}
+function streakDays(){let n=0;const d=new Date();if(!doneCount(dayKey(d)))d.setDate(d.getDate()-1);while(doneCount(dayKey(d))>0){n++;d.setDate(d.getDate()-1)}return n}
+function totalDone(){return Object.values(D.trainingDone||{}).reduce((a,v)=>a+v.length,0)}
+function showHealth(t){healthTab=t;renderHealth()}
+function renderHealth(){const el=$('healthPanel');if(!el)return;$('healthChips').innerHTML=HEALTH_TABS.map(([k,l])=>'<button class="'+(healthTab===k?'on':'')+'" onclick="showHealth(\''+k+'\')">'+l+'</button>').join('');const today=dayKey(new Date());D.health=D.health||{};let h='';
+if(healthTab==='tantangan'){const idx=new Date().getDate()%CHALLENGES.length;const done=D.health.challengeDate===today;h='<p><b>Tantangan hari ini:</b> '+CHALLENGES[idx]+'</p><button class="btn" onclick="doneChallenge()">'+(done?'Sudah selesai':'Tandai selesai')+'</button>'}
+else if(healthTab==='streak'){h='<p style="font-size:42px;font-weight:900;margin:6px 0">'+streakDays()+' hari</p><p class="muted">Streak latihanmu. Centang jadwal latihan hari ini biar streak lanjut.</p>'}
+else if(healthTab==='lencana'){const t=totalDone(),st=streakDays();const b=[['Mulai bergerak',t>=1],['Rajin 10 latihan',t>=10],['Streak 3 hari',st>=3],['Streak 7 hari',st>=7],['Juara 30 latihan',t>=30]];h=b.map(([n,on])=>'<span class="badge'+(on?'':' off')+'">'+(on?'★ ':'☆ ')+n+'</span>').join('')+'<p class="muted">Total latihan selesai: '+t+'</p>'}
+else if(healthTab==='roda'){h='<p id="wheelResult"><b>Putar rodanya, dapat tantangan acak.</b></p><button class="btn" onclick="spinWheel()">Putar roda tantangan</button>'}
+else if(healthTab==='grafik'){let bars='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const c=doneCount(dayKey(d));bars+='<div class="bar"><i style="height:'+(12+c*24)+'px"></i>'+d.toLocaleDateString('id-ID',{weekday:'short'})+'<br>'+c+'</div>'}h='<p class="muted">Latihan selesai 7 hari terakhir</p><div class="bars">'+bars+'</div>'}
+else{const r=D.health.remind||{};h='<label>Pengingat minum air (jam)</label><input id="waterTime" type="time" value="'+(r.water||'')+'"><label>Pengingat tidur (jam)</label><input id="sleepTime" type="time" value="'+(r.sleep||'')+'"><button class="btn" onclick="saveHealthRemind()">Simpan pengingat</button><p class="small muted">Pengingat tampil saat website terbuka.</p>'}
+el.innerHTML=h}
+function doneChallenge(){D.health=D.health||{};D.health.challengeDate=dayKey(new Date());save();renderHealth()}
+function spinWheel(){const el=$('wheelResult');let n=0;const iv=setInterval(()=>{el.innerHTML='<b>'+CHALLENGES[Math.floor(Math.random()*CHALLENGES.length)]+'</b>';if(++n>12)clearInterval(iv)},90)}
+function saveHealthRemind(){D.health=D.health||{};D.health.remind={water:$('waterTime').value,sleep:$('sleepTime').value};save();alert('Pengingat air dan tidur tersimpan')}
 function trainingPlan(){const l=D.profile.level||'Pemula';const plans={Pemula:['Pemanasan jalan santai 5 menit','Jalan cepat 10 menit','Jogging ringan 1 menit, jalan 2 menit, ulangi 3 kali','Pendinginan dan peregangan 5 menit'],Menengah:['Pemanasan jalan cepat 5 menit','Jogging 15-25 menit tempo santai','Sprint ringan 20 detik, jalan 1 menit, ulangi 4 kali','Pendinginan dan peregangan 5 menit'],Aktif:['Pemanasan jogging ringan 5 menit','Jogging 25-35 menit','Interval cepat 1 menit, santai 1 menit, ulangi 6 kali','Pendinginan dan peregangan 5 menit']};return plans[l]||plans.Pemula}
 function renderTraining(){const today=new Date().toISOString().slice(0,10);D.trainingDone=D.trainingDone||{};const done=D.trainingDone[today]||[];$('trainInfo').textContent='Level '+(D.profile.level||'Pemula')+' - centang yang sudah selesai hari ini.';$('training').innerHTML=trainingPlan().map((t,i)=>'<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:22px;height:22px;flex:none" '+(done.includes(i)?'checked':'')+' onchange="toggleTraining('+i+',this.checked)"><span style="'+(done.includes(i)?'text-decoration:line-through;opacity:.6':'')+'">'+t+'</span></label>').join('')}
 function toggleTraining(i,on){const today=new Date().toISOString().slice(0,10);D.trainingDone=D.trainingDone||{};let done=D.trainingDone[today]||[];done=on?[...new Set([...done,i])]:done.filter(x=>x!==i);D.trainingDone[today]=done;save();renderTraining()}
